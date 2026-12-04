@@ -24,6 +24,7 @@ web = [
     "opentelemetry-instrumentation-fastapi>=0.66b0,<1",
     "opentelemetry-instrumentation-asyncpg>=0.66b0,<1",
     "opentelemetry-instrumentation-system-metrics>=0.66b0,<1",
+    "openai>=2,<3",
 ]
 train = [
     "mlflow==3.18.0",
