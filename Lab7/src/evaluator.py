@@ -12,27 +12,63 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from typing import Dict, List, Set
 
 import numpy as np
 
 from src.data_loader import QueryItem
 from src.retrievers import SharedRetrievalEngine
 
-_STOPWORDS: Set[str] = {
-    "the", "a", "an", "in", "on", "of", "to", "for", "and", "or", "is", "are",
-    "was", "were", "by", "with", "that", "this", "from", "as", "at", "be",
-    "it", "its", "his", "her", "their", "they", "he", "she", "we", "you",
-    "has", "have", "had", "not", "but", "about", "into", "more", "also",
+_STOPWORDS: set[str] = {
+    "the",
+    "a",
+    "an",
+    "in",
+    "on",
+    "of",
+    "to",
+    "for",
+    "and",
+    "or",
+    "is",
+    "are",
+    "was",
+    "were",
+    "by",
+    "with",
+    "that",
+    "this",
+    "from",
+    "as",
+    "at",
+    "be",
+    "it",
+    "its",
+    "his",
+    "her",
+    "their",
+    "they",
+    "he",
+    "she",
+    "we",
+    "you",
+    "has",
+    "have",
+    "had",
+    "not",
+    "but",
+    "about",
+    "into",
+    "more",
+    "also",
 }
 _TOK_RE = re.compile(r"[a-z0-9]+")
 
 
-def _content_words(text: str) -> Set[str]:
+def _content_words(text: str) -> set[str]:
     return {w for w in _TOK_RE.findall(text.lower()) if len(w) > 2 and w not in _STOPWORDS}
 
 
-def _fact_in_context(fact: str, ctx_words: Set[str]) -> bool:
+def _fact_in_context(fact: str, ctx_words: set[str]) -> bool:
     """Check if at least 45% of a ground-truth fact's content words appear in the returned context."""
     f_words = _content_words(fact)
     if not f_words:
@@ -40,7 +76,7 @@ def _fact_in_context(fact: str, ctx_words: Set[str]) -> bool:
     return (len(f_words & ctx_words) / len(f_words)) >= 0.45
 
 
-ALL_METHODS: List[str] = [
+ALL_METHODS: list[str] = [
     "VectorRAG-Chunk-k10",
     "VectorRAG-Chunk-k5",
     "BM25-Chunk-k10",
@@ -57,20 +93,20 @@ ALL_METHODS: List[str] = [
 
 def evaluate_method(
     engine: SharedRetrievalEngine,
-    queries: List[QueryItem],
+    queries: list[QueryItem],
     method: str,
 ) -> dict:
     """Evaluate a single retrieval method across all queries."""
-    rec5_list: List[float] = []
-    reck_list: List[float] = []
-    mrr_list: List[float] = []
-    hit5_list: List[float] = []
-    allhit_list: List[float] = []
-    fact_cov_list: List[float] = []
+    rec5_list: list[float] = []
+    reck_list: list[float] = []
+    mrr_list: list[float] = []
+    hit5_list: list[float] = []
+    allhit_list: list[float] = []
+    fact_cov_list: list[float] = []
 
-    all_tokens: List[int] = []
-    ans_tokens: List[int] = []
-    null_tokens: List[int] = []
+    all_tokens: list[int] = []
+    ans_tokens: list[int] = []
+    null_tokens: list[int] = []
 
     # Null-query confusion counts
     null_tp = 0
@@ -78,7 +114,7 @@ def evaluate_method(
     null_fn = 0
     null_tn = 0
 
-    by_type: Dict[str, Dict[str, List[float]]] = defaultdict(lambda: defaultdict(list))
+    by_type: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
 
     for q in queries:
         res = engine.retrieve(q.query, method)
@@ -124,7 +160,9 @@ def evaluate_method(
         # Context Fact-Coverage
         ctx_words = _content_words(res.context_text)
         if q.evidence_facts:
-            f_cov = sum(1 for f in q.evidence_facts if _fact_in_context(f, ctx_words)) / len(q.evidence_facts)
+            f_cov = sum(1 for f in q.evidence_facts if _fact_in_context(f, ctx_words)) / len(
+                q.evidence_facts
+            )
         else:
             f_cov = 0.0
 
@@ -152,7 +190,11 @@ def evaluate_method(
 
     null_prec = null_tp / max(1, null_tp + null_fp) if (null_tp + null_fp) > 0 else 0.0
     null_rec = null_tp / max(1, null_tp + null_fn)
-    null_f1 = 2 * null_prec * null_rec / max(1e-9, null_prec + null_rec) if (null_prec + null_rec) > 0 else 0.0
+    null_f1 = (
+        2 * null_prec * null_rec / max(1e-9, null_prec + null_rec)
+        if (null_prec + null_rec) > 0
+        else 0.0
+    )
     false_abst_rate = null_fp / max(1, null_fp + null_tn)
 
     per_type_summary = {}
@@ -182,15 +224,15 @@ def evaluate_method(
 
 
 def compute_pareto_frontier(
-    results: List[dict],
+    results: list[dict],
     quality_key: str = "recall_at_k",
     cost_key: str = "avg_tokens_all",
-) -> List[str]:
+) -> list[str]:
     """
     Return names of Pareto-optimal (non-dominated) methods maximizing quality_key
     and minimizing cost_key.
     """
-    pareto: List[str] = []
+    pareto: list[str] = []
     for r in results:
         dominated = False
         for other in results:

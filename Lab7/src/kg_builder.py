@@ -26,7 +26,6 @@ import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, List, Optional, Set, Tuple
 
 import networkx as nx
 
@@ -36,41 +35,283 @@ from src.tokenizer_utils import count_tokens, split_sentences
 # ---------------------------------------------------------------------------
 # Stop-entities & boilerplate filters (reduces graph noise & saves tokens)
 # ---------------------------------------------------------------------------
-STOP_ENTITIES: Set[str] = {
-    "The", "This", "That", "These", "Those", "There", "Here", "When", "Where",
-    "What", "Which", "While", "After", "Before", "Since", "Until", "Because",
-    "Although", "Though", "However", "Moreover", "Furthermore", "Meanwhile",
-    "Instead", "Still", "Also", "Even", "Just", "Only", "First", "Second",
-    "Third", "Last", "Next", "New", "Many", "Some", "Most", "More", "Much",
-    "All", "Both", "Each", "Every", "Other", "Another", "Such", "Same",
-    "According", "Based", "During", "Under", "Over", "Into", "From", "With",
-    "Without", "About", "Above", "Below", "Between", "Through", "Against",
-    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
-    "January", "February", "March", "April", "May", "June", "July", "August",
-    "September", "October", "November", "December",
-    "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec",
-    "Table", "Table of Contents", "Read More", "Related", "Photo", "Image",
-    "Getty", "Getty Images", "Associated Press", "Reuters", "Credit", "Source",
-    "Subscribe", "Sign Up", "Share", "Click", "Watch", "Listen", "Update",
-    "Updated", "Published", "Editor", "Note", "Disclaimer", "Advertisement",
-    "Yes", "No", "Not", "But", "And", "For", "Nor", "Yet", "So", "If", "As",
-    "He", "She", "It", "They", "We", "You", "His", "Her", "Its", "Their", "Our",
-    "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
-    "A", "An", "In", "On", "At", "To", "Of", "By", "Or", "Be", "Is", "Are", "Was", "Were",
-    "Who", "Why", "How", "Does", "Did", "Do", "Has", "Have", "Had", "Can", "Could",
-    "Would", "Should", "Will", "May", "Might", "Must",
-    "Article", "Report", "News", "Story", "Post", "Video", "Game", "Games",
-    "Team", "Teams", "Season", "Year", "Years", "Month", "Week", "Day", "Days",
-    "Time", "People", "Company", "Companies", "World", "State", "City", "Country",
-    "Now", "Then", "Despite", "Read", "My", "Your", "Well", "Look", "See", "Get",
-    "Make", "Take", "Good", "Best", "Top", "Big", "High", "Great", "Like", "Back",
-    "Today", "Yesterday", "Tomorrow", "Tonight", "Meanwhile", "Ultimately",
-    "Finally", "Actually", "Recently", "Currently", "Previously", "Originally",
-    "Earlier", "Later", "Even", "Still", "Plus", "Check", "Follow", "Continue",
-    "View", "Full", "List", "Guide", "Review", "Deals", "Sale", "Price", "Buy",
-    "Shop", "Save", "Free", "Live", "Show", "Play", "Work", "Home", "Life",
-    "Part", "Way", "Since", "Around", "Beyond", "Across", "Inside", "Outside",
-    "Within", "Toward", "Towards", "Among", "Along", "Upon", "Per", "Via",
+STOP_ENTITIES: set[str] = {
+    "The",
+    "This",
+    "That",
+    "These",
+    "Those",
+    "There",
+    "Here",
+    "When",
+    "Where",
+    "What",
+    "Which",
+    "While",
+    "After",
+    "Before",
+    "Since",
+    "Until",
+    "Because",
+    "Although",
+    "Though",
+    "However",
+    "Moreover",
+    "Furthermore",
+    "Meanwhile",
+    "Instead",
+    "Still",
+    "Also",
+    "Even",
+    "Just",
+    "Only",
+    "First",
+    "Second",
+    "Third",
+    "Last",
+    "Next",
+    "New",
+    "Many",
+    "Some",
+    "Most",
+    "More",
+    "Much",
+    "All",
+    "Both",
+    "Each",
+    "Every",
+    "Other",
+    "Another",
+    "Such",
+    "Same",
+    "According",
+    "Based",
+    "During",
+    "Under",
+    "Over",
+    "Into",
+    "From",
+    "With",
+    "Without",
+    "About",
+    "Above",
+    "Below",
+    "Between",
+    "Through",
+    "Against",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec",
+    "Table",
+    "Table of Contents",
+    "Read More",
+    "Related",
+    "Photo",
+    "Image",
+    "Getty",
+    "Getty Images",
+    "Associated Press",
+    "Reuters",
+    "Credit",
+    "Source",
+    "Subscribe",
+    "Sign Up",
+    "Share",
+    "Click",
+    "Watch",
+    "Listen",
+    "Update",
+    "Updated",
+    "Published",
+    "Editor",
+    "Note",
+    "Disclaimer",
+    "Advertisement",
+    "Yes",
+    "No",
+    "Not",
+    "But",
+    "And",
+    "For",
+    "Nor",
+    "Yet",
+    "So",
+    "If",
+    "As",
+    "He",
+    "She",
+    "It",
+    "They",
+    "We",
+    "You",
+    "His",
+    "Her",
+    "Its",
+    "Their",
+    "Our",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "A",
+    "An",
+    "In",
+    "On",
+    "At",
+    "To",
+    "Of",
+    "By",
+    "Or",
+    "Be",
+    "Is",
+    "Are",
+    "Was",
+    "Were",
+    "Who",
+    "Why",
+    "How",
+    "Does",
+    "Did",
+    "Do",
+    "Has",
+    "Have",
+    "Had",
+    "Can",
+    "Could",
+    "Would",
+    "Should",
+    "Will",
+    "Might",
+    "Must",
+    "Article",
+    "Report",
+    "News",
+    "Story",
+    "Post",
+    "Video",
+    "Game",
+    "Games",
+    "Team",
+    "Teams",
+    "Season",
+    "Year",
+    "Years",
+    "Month",
+    "Week",
+    "Day",
+    "Days",
+    "Time",
+    "People",
+    "Company",
+    "Companies",
+    "World",
+    "State",
+    "City",
+    "Country",
+    "Now",
+    "Then",
+    "Despite",
+    "Read",
+    "My",
+    "Your",
+    "Well",
+    "Look",
+    "See",
+    "Get",
+    "Make",
+    "Take",
+    "Good",
+    "Best",
+    "Top",
+    "Big",
+    "High",
+    "Great",
+    "Like",
+    "Back",
+    "Today",
+    "Yesterday",
+    "Tomorrow",
+    "Tonight",
+    "Ultimately",
+    "Finally",
+    "Actually",
+    "Recently",
+    "Currently",
+    "Previously",
+    "Originally",
+    "Earlier",
+    "Later",
+    "Plus",
+    "Check",
+    "Follow",
+    "Continue",
+    "View",
+    "Full",
+    "List",
+    "Guide",
+    "Review",
+    "Deals",
+    "Sale",
+    "Price",
+    "Buy",
+    "Shop",
+    "Save",
+    "Free",
+    "Live",
+    "Show",
+    "Play",
+    "Work",
+    "Home",
+    "Life",
+    "Part",
+    "Way",
+    "Around",
+    "Beyond",
+    "Across",
+    "Inside",
+    "Outside",
+    "Within",
+    "Toward",
+    "Towards",
+    "Among",
+    "Along",
+    "Upon",
+    "Per",
+    "Via",
 }
 
 _CONTRACTION_RE = re.compile(
@@ -80,7 +321,7 @@ _CONTRACTION_RE = re.compile(
 
 # Canonical source aliases so queries naming "Fox News", "CNBC", "CBS Sports", etc.
 # match corpus sources like "FOX News - Lifestyle", "Cnbc | World Business News Leader".
-SOURCE_ALIAS_RULES: List[Tuple[str, str]] = [
+SOURCE_ALIAS_RULES: list[tuple[str, str]] = [
     ("fox news", "Fox News"),
     ("the independent", "The Independent"),
     ("cnbc", "CNBC"),
@@ -149,10 +390,30 @@ _ENTITY_PHRASE_RE = re.compile(
 
 # Regex for explicit dates in queries and articles: e.g. "October 7, 2023", "Sept. 28, 2023", "2023-10-07"
 _MONTH_MAP = {
-    "january": 1, "jan": 1, "february": 2, "feb": 2, "march": 3, "mar": 3,
-    "april": 4, "apr": 4, "may": 5, "june": 6, "jun": 6, "july": 7, "jul": 7,
-    "august": 8, "aug": 8, "september": 9, "sept": 9, "sep": 9,
-    "october": 10, "oct": 10, "november": 11, "nov": 11, "december": 12, "dec": 12,
+    "january": 1,
+    "jan": 1,
+    "february": 2,
+    "feb": 2,
+    "march": 3,
+    "mar": 3,
+    "april": 4,
+    "apr": 4,
+    "may": 5,
+    "june": 6,
+    "jun": 6,
+    "july": 7,
+    "jul": 7,
+    "august": 8,
+    "aug": 8,
+    "september": 9,
+    "sept": 9,
+    "sep": 9,
+    "october": 10,
+    "oct": 10,
+    "november": 11,
+    "nov": 11,
+    "december": 12,
+    "dec": 12,
 }
 _DATE_MDY_RE = re.compile(
     r"\b(January|February|March|April|May|June|July|August|September|October|November|December|"
@@ -174,10 +435,10 @@ def canonicalize_source(raw_source: str) -> str:
     return s or "Unknown"
 
 
-def extract_dates(text: str, default_year: int = 2023) -> List[str]:
+def extract_dates(text: str, default_year: int = 2023) -> list[str]:
     """Extract normalized YYYY-MM-DD dates from text."""
-    found: List[str] = []
-    seen: Set[str] = set()
+    found: list[str] = []
+    seen: set[str] = set()
     for m in _DATE_ISO_RE.finditer(text):
         d = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
         if d not in seen:
@@ -195,7 +456,7 @@ def extract_dates(text: str, default_year: int = 2023) -> List[str]:
     return found
 
 
-def clean_entity(raw: str) -> Optional[str]:
+def clean_entity(raw: str) -> str | None:
     """Normalize and filter raw entity mention."""
     s = raw.strip()
     # Strip possessive suffixes
@@ -220,11 +481,50 @@ def clean_entity(raw: str) -> Optional[str]:
         return None
     # Strip leading stop-word if it's sentence-initial artifact like "According to Apple" -> "Apple"
     if len(words) > 1 and words[0] in {
-        "According", "However", "Meanwhile", "Although", "Because", "When", "Where",
-        "While", "After", "Before", "Since", "During", "Under", "Over", "In", "On",
-        "At", "By", "For", "From", "With", "Without", "About", "Between", "Through",
-        "Against", "This", "That", "These", "Those", "Its", "Their", "His", "Her",
-        "Our", "If", "But", "And", "Or", "So", "Yet", "Still", "Also", "Even",
+        "According",
+        "However",
+        "Meanwhile",
+        "Although",
+        "Because",
+        "When",
+        "Where",
+        "While",
+        "After",
+        "Before",
+        "Since",
+        "During",
+        "Under",
+        "Over",
+        "In",
+        "On",
+        "At",
+        "By",
+        "For",
+        "From",
+        "With",
+        "Without",
+        "About",
+        "Between",
+        "Through",
+        "Against",
+        "This",
+        "That",
+        "These",
+        "Those",
+        "Its",
+        "Their",
+        "His",
+        "Her",
+        "Our",
+        "If",
+        "But",
+        "And",
+        "Or",
+        "So",
+        "Yet",
+        "Still",
+        "Also",
+        "Even",
     }:
         s = " ".join(words[1:]).strip()
         if not s or s in STOP_ENTITIES or len(s) < 2:
@@ -237,9 +537,9 @@ def clean_entity(raw: str) -> Optional[str]:
     return s
 
 
-def extract_entities_from_text(text: str) -> List[str]:
+def extract_entities_from_text(text: str) -> list[str]:
     """Extract cleaned entity mentions from a piece of text."""
-    out: List[str] = []
+    out: list[str] = []
     for m in _ENTITY_PHRASE_RE.finditer(text):
         ent = clean_entity(m.group(1))
         if ent:
@@ -247,11 +547,11 @@ def extract_entities_from_text(text: str) -> List[str]:
     return out
 
 
-def extract_sources_from_query(query: str, known_sources: Set[str]) -> List[str]:
+def extract_sources_from_query(query: str, known_sources: set[str]) -> list[str]:
     """Detect news source names mentioned in a query (both in-corpus and out-of-corpus)."""
     q_low = query.lower()
-    matched: List[str] = []
-    seen: Set[str] = set()
+    matched: list[str] = []
+    seen: set[str] = set()
     # Check canonical rules
     for substr, canon in SOURCE_ALIAS_RULES:
         if re.search(r"\b" + re.escape(substr) + r"\b", q_low):
@@ -272,20 +572,20 @@ class KnowledgeGraphIndex:
     """In-memory + serializable Knowledge Graph index for MultiHopRAG."""
 
     graph: nx.Graph
-    articles: List[Article]
-    article_sentences: List[List[str]]
-    entity_to_articles: Dict[str, Dict[int, float]]  # entity -> {art_idx: tfidf_weight}
-    article_to_entities: Dict[int, Dict[str, float]]  # art_idx -> {entity: tfidf_weight}
-    entity_article_sents: Dict[Tuple[str, int], List[int]]  # (entity, art_idx) -> [sent_idx]
-    source_to_articles: Dict[str, Set[int]]
-    date_to_articles: Dict[str, Set[int]]
-    alias_map: Dict[str, str]  # lower_alias -> canonical_entity
-    entity_idf: Dict[str, float]
-    communities: Dict[int, dict]  # comm_id -> {entities, summary, summary_tokens, articles}
-    entity_to_community: Dict[str, int]
+    articles: list[Article]
+    article_sentences: list[list[str]]
+    entity_to_articles: dict[str, dict[int, float]]  # entity -> {art_idx: tfidf_weight}
+    article_to_entities: dict[int, dict[str, float]]  # art_idx -> {entity: tfidf_weight}
+    entity_article_sents: dict[tuple[str, int], list[int]]  # (entity, art_idx) -> [sent_idx]
+    source_to_articles: dict[str, set[int]]
+    date_to_articles: dict[str, set[int]]
+    alias_map: dict[str, str]  # lower_alias -> canonical_entity
+    entity_idf: dict[str, float]
+    communities: dict[int, dict]  # comm_id -> {entities, summary, summary_tokens, articles}
+    entity_to_community: dict[str, int]
     stats: dict = field(default_factory=dict)
 
-    def resolve_entity(self, raw_ent: str) -> Optional[str]:
+    def resolve_entity(self, raw_ent: str) -> str | None:
         """Resolve a raw query entity string to a canonical KG entity node."""
         cleaned = clean_entity(raw_ent)
         if not cleaned:
@@ -300,7 +600,7 @@ class KnowledgeGraphIndex:
 
 
 def build_knowledge_graph(
-    articles: List[Article],
+    articles: list[Article],
     artifacts_dir: str = "artifacts",
     min_doc_freq: int = 1,
     max_doc_freq_ratio: float = 0.40,
@@ -320,13 +620,13 @@ def build_knowledge_graph(
 
     # Exact corpus token accounting
     total_corpus_tokens = 0
-    article_token_counts: List[int] = []
-    article_sentences: List[List[str]] = []
+    article_token_counts: list[int] = []
+    article_sentences: list[list[str]] = []
 
-    raw_ent_counts_per_doc: List[Counter] = []
-    raw_ent_sents_per_doc: List[Dict[str, List[int]]] = []
-    title_ents_per_doc: List[Set[str]] = []
-    raw_unique_entities: Set[str] = set()
+    raw_ent_counts_per_doc: list[Counter] = []
+    raw_ent_sents_per_doc: list[dict[str, list[int]]] = []
+    title_ents_per_doc: list[set[str]] = []
+    raw_unique_entities: set[str] = set()
     raw_total_mentions = 0
 
     for art in articles:
@@ -341,7 +641,7 @@ def build_knowledge_graph(
         article_sentences.append(all_sents)
 
         c: Counter = Counter()
-        sent_map: Dict[str, List[int]] = defaultdict(list)
+        sent_map: dict[str, list[int]] = defaultdict(list)
         t_ents = set(extract_entities_from_text(art.title))
         title_ents_per_doc.append(t_ents)
 
@@ -363,20 +663,20 @@ def build_knowledge_graph(
     # Step 2: Entity Deduplication & Alias Canonicalization
     # -----------------------------------------------------------------------
     # 2a. Case-insensitive canonical form (choose most frequent surface form)
-    case_groups: Dict[str, Counter] = defaultdict(Counter)
+    case_groups: dict[str, Counter] = defaultdict(Counter)
     for c in raw_ent_counts_per_doc:
         for ent, cnt in c.items():
             case_groups[ent.lower()][ent] += cnt
-    lower_to_canon: Dict[str, str] = {
+    lower_to_canon: dict[str, str] = {
         low: counter.most_common(1)[0][0] for low, counter in case_groups.items()
     }
 
     # 2b. Per-document surname/last-token alias resolution
     # e.g., if "Sam Bankman-Fried" and "Bankman-Fried" both appear in the same doc,
     # merge "Bankman-Fried" -> "Sam Bankman-Fried" in that doc AND record global alias if unambiguous.
-    alias_votes: Dict[str, Counter] = defaultdict(Counter)
-    dedup_counts_per_doc: List[Counter] = []
-    dedup_sents_per_doc: List[Dict[str, Set[int]]] = []
+    alias_votes: dict[str, Counter] = defaultdict(Counter)
+    dedup_counts_per_doc: list[Counter] = []
+    dedup_sents_per_doc: list[dict[str, set[int]]] = []
 
     for doc_i in range(n_docs):
         c_raw = raw_ent_counts_per_doc[doc_i]
@@ -384,7 +684,7 @@ def build_knowledge_graph(
 
         # Normalize case first
         c_case: Counter = Counter()
-        s_case: Dict[str, Set[int]] = defaultdict(set)
+        s_case: dict[str, set[int]] = defaultdict(set)
         for ent, cnt in c_raw.items():
             canon = lower_to_canon[ent.lower()]
             c_case[canon] += cnt
@@ -392,12 +692,13 @@ def build_knowledge_graph(
 
         # Find multi-word entities in this doc
         multi_words = [e for e in c_case if " " in e]
-        local_merge: Dict[str, str] = {}
+        local_merge: dict[str, str] = {}
         for e in list(c_case.keys()):
             if " " not in e and len(e) >= 4:
                 # Match surname or unique token of a multi-word entity in the same doc
                 matches = [
-                    mw for mw in multi_words
+                    mw
+                    for mw in multi_words
                     if mw.split()[-1].lower() == e.lower() or mw.split()[0].lower() == e.lower()
                 ]
                 if len(matches) == 1:
@@ -405,7 +706,7 @@ def build_knowledge_graph(
                     alias_votes[e.lower()][matches[0]] += c_case[e]
 
         c_merged: Counter = Counter()
-        s_merged: Dict[str, Set[int]] = defaultdict(set)
+        s_merged: dict[str, set[int]] = defaultdict(set)
         for ent, cnt in c_case.items():
             target = local_merge.get(ent, ent)
             c_merged[target] += cnt
@@ -419,13 +720,13 @@ def build_knowledge_graph(
     # -----------------------------------------------------------------------
     doc_freq: Counter = Counter()
     total_freq: Counter = Counter()
-    for doc_i, c in enumerate(dedup_counts_per_doc):
+    for _doc_i, c in enumerate(dedup_counts_per_doc):
         for ent, cnt in c.items():
             doc_freq[ent] += 1
             total_freq[ent] += cnt
 
     max_df = int(max_doc_freq_ratio * n_docs)
-    kept_entities: Set[str] = set()
+    kept_entities: set[str] = set()
     for ent, df in doc_freq.items():
         if df > max_df:
             continue
@@ -435,17 +736,18 @@ def build_knowledge_graph(
         else:
             # Check if it appeared in any title (important for rare single-article entities!)
             for doc_i in range(n_docs):
-                if ent in dedup_counts_per_doc[doc_i] and 0 in dedup_sents_per_doc[doc_i].get(ent, set()):
+                if ent in dedup_counts_per_doc[doc_i] and 0 in dedup_sents_per_doc[doc_i].get(
+                    ent, set()
+                ):
                     kept_entities.add(ent)
                     break
 
-    entity_idf: Dict[str, float] = {
-        ent: math.log((n_docs + 1.0) / (doc_freq[ent] + 1.0)) + 1.0
-        for ent in kept_entities
+    entity_idf: dict[str, float] = {
+        ent: math.log((n_docs + 1.0) / (doc_freq[ent] + 1.0)) + 1.0 for ent in kept_entities
     }
 
     # Build global alias map for fast query-time entity linking
-    alias_map: Dict[str, str] = {}
+    alias_map: dict[str, str] = {}
     for ent in kept_entities:
         alias_map[ent.lower()] = ent
     # Add unambiguous aliases discovered during deduplication
@@ -461,11 +763,11 @@ def build_knowledge_graph(
     # -----------------------------------------------------------------------
     G = nx.Graph()
 
-    entity_to_articles: Dict[str, Dict[int, float]] = defaultdict(dict)
-    article_to_entities: Dict[int, Dict[str, float]] = defaultdict(dict)
-    entity_article_sents: Dict[Tuple[str, int], List[int]] = {}
-    source_to_articles: Dict[str, Set[int]] = defaultdict(set)
-    date_to_articles: Dict[str, Set[int]] = defaultdict(set)
+    entity_to_articles: dict[str, dict[int, float]] = defaultdict(dict)
+    article_to_entities: dict[int, dict[str, float]] = defaultdict(dict)
+    entity_article_sents: dict[tuple[str, int], list[int]] = {}
+    source_to_articles: dict[str, set[int]] = defaultdict(set)
+    date_to_articles: dict[str, set[int]] = defaultdict(set)
 
     # Add Article, Source, Date nodes & edges
     for art in articles:
@@ -514,7 +816,7 @@ def build_knowledge_graph(
         s_map = dedup_sents_per_doc[doc_i]
 
         # Build sentence -> entities map for co-occurrence extraction
-        sent_to_ents: Dict[int, List[str]] = defaultdict(list)
+        sent_to_ents: dict[int, list[str]] = defaultdict(list)
 
         for ent, cnt in c.items():
             if ent not in kept_entities:
@@ -541,7 +843,7 @@ def build_knowledge_graph(
                 sent_to_ents[s_idx].append(ent)
 
         # Co-occurrence edges within same sentence (high precision!)
-        for s_idx, ents_in_s in sent_to_ents.items():
+        for _s_idx, ents_in_s in sent_to_ents.items():
             if len(ents_in_s) < 2 or len(ents_in_s) > 25:
                 continue
             ents_sorted = sorted(set(ents_in_s))
@@ -551,12 +853,12 @@ def build_knowledge_graph(
 
     # Prune co-occurrence edges: keep only weight >= 2 OR top-K neighbors per entity
     raw_cooccur_edges = len(raw_cooccur)
-    neighbor_lists: Dict[str, List[Tuple[int, str]]] = defaultdict(list)
+    neighbor_lists: dict[str, list[tuple[int, str]]] = defaultdict(list)
     for (e1, e2), w in raw_cooccur.items():
         neighbor_lists[e1].append((w, e2))
         neighbor_lists[e2].append((w, e1))
 
-    kept_cooccur_pairs: Dict[Tuple[str, str], int] = {}
+    kept_cooccur_pairs: dict[tuple[str, str], int] = {}
     for e1, nbrs in neighbor_lists.items():
         nbrs.sort(reverse=True)
         for w, e2 in nbrs[:max_cooccur_neighbors]:
@@ -573,7 +875,11 @@ def build_knowledge_graph(
         if 2 <= len(art_weights) <= 15:
             # Sort articles chronologically by published_at
             dated_arts = sorted(
-                [(articles[a_idx].published_at, a_idx) for a_idx in art_weights if articles[a_idx].date_str]
+                [
+                    (articles[a_idx].published_at, a_idx)
+                    for a_idx in art_weights
+                    if articles[a_idx].date_str
+                ]
             )
             for k in range(len(dated_arts) - 1):
                 d1, a1 = dated_arts[k]
@@ -588,7 +894,14 @@ def build_knowledge_graph(
                     delta_days = 0
                 n1, n2 = f"art::{a1}", f"art::{a2}"
                 if not G.has_edge(n1, n2):
-                    G.add_edge(n1, n2, rel="TEMPORAL_NEXT", weight=1.0, delta_days=delta_days, shared_entity=ent)
+                    G.add_edge(
+                        n1,
+                        n2,
+                        rel="TEMPORAL_NEXT",
+                        weight=1.0,
+                        delta_days=delta_days,
+                        shared_entity=ent,
+                    )
                     temporal_edges += 1
                 else:
                     G[n1][n2]["weight"] = G[n1][n2].get("weight", 1.0) + 1.0
@@ -599,12 +912,14 @@ def build_knowledge_graph(
     ent_nodes = [f"ent::{e}" for e in kept_entities]
     ent_subgraph = G.subgraph(ent_nodes)
     # Run Louvain on connected entity subgraph (deterministic seed=42)
-    raw_comms = nx.community.louvain_communities(ent_subgraph, weight="weight", seed=42, resolution=1.2)
+    raw_comms = nx.community.louvain_communities(
+        ent_subgraph, weight="weight", seed=42, resolution=1.2
+    )
     # Sort communities by size descending, keep meaningful ones (>=3 entities)
     raw_comms = sorted(raw_comms, key=len, reverse=True)
 
-    communities: Dict[int, dict] = {}
-    entity_to_community: Dict[str, int] = {}
+    communities: dict[int, dict] = {}
+    entity_to_community: dict[str, int] = {}
     total_comm_summary_tokens = 0
 
     for cid, node_set in enumerate(raw_comms):
@@ -660,7 +975,9 @@ def build_knowledge_graph(
     est_llm_extract_input = total_corpus_tokens + n_llm_chunks_est * 350
     est_llm_extract_output = int(total_corpus_tokens * 0.35)
     est_llm_comm_tokens = len(communities) * 450
-    est_llm_graphrag_total_tokens = est_llm_extract_input + est_llm_extract_output + est_llm_comm_tokens
+    est_llm_graphrag_total_tokens = (
+        est_llm_extract_input + est_llm_extract_output + est_llm_comm_tokens
+    )
 
     node_type_counts = Counter(nx.get_node_attributes(G, "node_type").values())
     edge_rel_counts = Counter(nx.get_edge_attributes(G, "rel").values())
@@ -678,11 +995,15 @@ def build_knowledge_graph(
             "raw_unique_entities": len(raw_unique_entities),
             "raw_total_mentions": raw_total_mentions,
             "kept_canonical_entities": len(kept_entities),
-            "entity_reduction_pct": round(100.0 * (1.0 - len(kept_entities) / max(1, len(raw_unique_entities))), 2),
+            "entity_reduction_pct": round(
+                100.0 * (1.0 - len(kept_entities) / max(1, len(raw_unique_entities))), 2
+            ),
             "aliases_resolved": len(alias_map) - len(kept_entities),
             "raw_cooccur_edges": raw_cooccur_edges,
             "kept_cooccur_edges": len(kept_cooccur_pairs),
-            "cooccur_edge_reduction_pct": round(100.0 * (1.0 - len(kept_cooccur_pairs) / max(1, raw_cooccur_edges)), 2),
+            "cooccur_edge_reduction_pct": round(
+                100.0 * (1.0 - len(kept_cooccur_pairs) / max(1, raw_cooccur_edges)), 2
+            ),
         },
         "graph_nodes_total": G.number_of_nodes(),
         "graph_edges_total": G.number_of_edges(),

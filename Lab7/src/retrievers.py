@@ -17,7 +17,6 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Set, Tuple
 
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -37,7 +36,7 @@ _WORD_RE = re.compile(r"[a-z0-9]+")
 _BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 
-def _tokenize_bm25(text: str) -> List[str]:
+def _tokenize_bm25(text: str) -> list[str]:
     return _WORD_RE.findall(text.lower())
 
 
@@ -54,12 +53,12 @@ class Chunk:
 class RetrievalResult:
     """Output of any retriever for a single query."""
 
-    retrieved_urls: List[str]       # Ranked unique article URLs (or chunk URLs)
-    retrieved_art_idxs: List[int]   # Ranked unique article indices
-    context_text: str               # Final assembled context sent to LLM
-    context_tokens: int             # Exact cl100k_base token count of context_text
-    abstained: bool = False         # True if early-exited as null_query (0 tokens!)
-    null_prob: float = 0.0          # Calibrated P(null_query)
+    retrieved_urls: list[str]  # Ranked unique article URLs (or chunk URLs)
+    retrieved_art_idxs: list[int]  # Ranked unique article indices
+    context_text: str  # Final assembled context sent to LLM
+    context_tokens: int  # Exact cl100k_base token count of context_text
+    abstained: bool = False  # True if early-exited as null_query (0 tokens!)
+    null_prob: float = 0.0  # Calibrated P(null_query)
     debug_info: dict = field(default_factory=dict)
 
 
@@ -71,8 +70,8 @@ class SharedRetrievalEngine:
 
     def __init__(
         self,
-        articles: List[Article],
-        all_queries: List[QueryItem],
+        articles: list[Article],
+        all_queries: list[QueryItem],
         kg: KnowledgeGraphIndex,
         model_name: str = "BAAI/bge-small-en-v1.5",
         cache_path: str = "artifacts/embeddings_cache.npz",
@@ -81,15 +80,19 @@ class SharedRetrievalEngine:
         self.kg = kg
         self.model_name = model_name
         self.cache_path = cache_path
-        self._model: Optional[SentenceTransformer] = None
+        self._model: SentenceTransformer | None = None
 
         # 1. Build 256-token chunks across all 609 articles
-        self.chunks: List[Chunk] = []
-        self.art_to_chunks: Dict[int, List[int]] = defaultdict(list)
+        self.chunks: list[Chunk] = []
+        self.art_to_chunks: dict[int, list[int]] = defaultdict(list)
         for art in articles:
             art_chunks = chunk_article(
-                art.title, art.source, art.published_at, art.body,
-                chunk_tokens=256, overlap_tokens=32,
+                art.title,
+                art.source,
+                art.published_at,
+                art.body,
+                chunk_tokens=256,
+                overlap_tokens=32,
             )
             for text, n_tok in art_chunks:
                 c_idx = len(self.chunks)
@@ -99,26 +102,26 @@ class SharedRetrievalEngine:
                 self.art_to_chunks[art.idx].append(c_idx)
 
         self.chunk_art_idxs = np.array([c.art_idx for c in self.chunks], dtype=np.int32)
-        self.known_sources: Set[str] = set(kg.source_to_articles.keys())
+        self.known_sources: set[str] = set(kg.source_to_articles.keys())
 
         # 2. Build vectorized sparse Okapi BM25 index over chunks (k1=1.5, b=0.75)
-        self.vocab: Dict[str, int] = {}
+        self.vocab: dict[str, int] = {}
         self.bm25_idf: np.ndarray
         self.bm25_mat: csr_matrix
         self._build_sparse_bm25()
 
         # Per-query score caches so evaluating 11 methods reuses base signals instantly
-        self._dense_cache: Dict[str, np.ndarray] = {}
-        self._bm25_cache: Dict[str, np.ndarray] = {}
-        self._kg_cache: Dict[str, Tuple[Dict[int, float], dict]] = {}
+        self._dense_cache: dict[str, np.ndarray] = {}
+        self._bm25_cache: dict[str, np.ndarray] = {}
+        self._kg_cache: dict[str, tuple[dict[int, float], dict]] = {}
 
         # 3. Load or compute dense embeddings for chunks and benchmark queries
         self.chunk_embs: np.ndarray
-        self.query_embs_map: Dict[str, np.ndarray] = {}
+        self.query_embs_map: dict[str, np.ndarray] = {}
         self._load_or_build_embeddings(all_queries)
 
         # 4. Null-query early-exit classifier (fitted strictly on dev split!)
-        self.null_clf: Optional[LogisticRegression] = None
+        self.null_clf: LogisticRegression | None = None
         self.null_threshold: float = 0.5
 
     def _get_model(self) -> SentenceTransformer:
@@ -126,19 +129,18 @@ class SharedRetrievalEngine:
             self._model = SentenceTransformer(self.model_name)
         return self._model
 
-    def _load_or_build_embeddings(self, all_queries: List[QueryItem]) -> None:
+    def _load_or_build_embeddings(self, all_queries: list[QueryItem]) -> None:
         os.makedirs(os.path.dirname(self.cache_path) or ".", exist_ok=True)
         query_texts = [q.query for q in all_queries]
 
         if os.path.exists(self.cache_path):
             data = np.load(self.cache_path, allow_pickle=True)
-            if (
-                int(data["num_chunks"]) == len(self.chunks)
-                and int(data["num_queries"]) == len(query_texts)
+            if int(data["num_chunks"]) == len(self.chunks) and int(data["num_queries"]) == len(
+                query_texts
             ):
                 self.chunk_embs = data["chunk_embs"].astype(np.float32)
                 q_embs = data["query_embs"].astype(np.float32)
-                for q_txt, emb in zip(query_texts, q_embs):
+                for q_txt, emb in zip(query_texts, q_embs, strict=False):
                     self.query_embs_map[q_txt] = emb
                 return
 
@@ -162,7 +164,7 @@ class SharedRetrievalEngine:
             show_progress_bar=False,
         ).astype(np.float32)
 
-        for q_txt, emb in zip(query_texts, q_embs):
+        for q_txt, emb in zip(query_texts, q_embs, strict=False):
             self.query_embs_map[q_txt] = emb
 
         np.savez_compressed(
@@ -190,15 +192,15 @@ class SharedRetrievalEngine:
         """Exact Okapi BM25 stored as a sparse CSR matrix for ~500x faster scoring."""
         n_docs = len(self.chunks)
         doc_lens = np.zeros(n_docs, dtype=np.float32)
-        rows: List[int] = []
-        cols: List[int] = []
-        tfs: List[float] = []
-        df_counts: Dict[int, int] = defaultdict(int)
+        rows: list[int] = []
+        cols: list[int] = []
+        tfs: list[float] = []
+        df_counts: dict[int, int] = defaultdict(int)
 
         for d_i, ch in enumerate(self.chunks):
             toks = _tokenize_bm25(ch.text)
             doc_lens[d_i] = len(toks)
-            counts: Dict[int, int] = defaultdict(int)
+            counts: dict[int, int] = defaultdict(int)
             for t in toks:
                 tid = self.vocab.get(t)
                 if tid is None:
@@ -226,7 +228,9 @@ class SharedRetrievalEngine:
         weights = idf[cols_arr] * (tfs_arr * (k1 + 1.0)) / (tfs_arr + norm)
 
         self.bm25_idf = idf
-        self.bm25_mat = csr_matrix((weights, (rows_arr, cols_arr)), shape=(n_docs, n_terms), dtype=np.float32)
+        self.bm25_mat = csr_matrix(
+            (weights, (rows_arr, cols_arr)), shape=(n_docs, n_terms), dtype=np.float32
+        )
 
     # -----------------------------------------------------------------------
     # Primitive Scoring Signals
@@ -258,13 +262,13 @@ class SharedRetrievalEngine:
 
     def _aggregate_chunk_scores_to_articles(
         self, chunk_scores: np.ndarray
-    ) -> Tuple[Dict[int, float], Dict[int, int]]:
+    ) -> tuple[dict[int, float], dict[int, int]]:
         """
         Aggregate chunk scores to article level: max chunk score per article,
         plus track best chunk_idx per article.
         """
-        art_best_score: Dict[int, float] = {}
-        art_best_chunk: Dict[int, int] = {}
+        art_best_score: dict[int, float] = {}
+        art_best_chunk: dict[int, int] = {}
         # Fast top-120 chunks is plenty to cover all relevant articles
         top_n = min(120, len(chunk_scores))
         top_idxs = np.argpartition(chunk_scores, -top_n)[-top_n:]
@@ -277,7 +281,7 @@ class SharedRetrievalEngine:
                 art_best_chunk[a_idx] = c_idx_i
         return art_best_score, art_best_chunk
 
-    def score_graph_articles(self, query: str) -> Tuple[Dict[int, float], dict]:
+    def score_graph_articles(self, query: str) -> tuple[dict[int, float], dict]:
         """
         Multi-hop Knowledge Graph scoring:
         1. Extract entities, sources, and dates from query
@@ -290,8 +294,8 @@ class SharedRetrievalEngine:
         if cached is not None:
             return cached
         raw_ents = extract_entities_from_text(query)
-        linked_ents: List[str] = []
-        seen_e: Set[str] = set()
+        linked_ents: list[str] = []
+        seen_e: set[str] = set()
         for re_ent in raw_ents:
             canon = self.kg.resolve_entity(re_ent)
             if canon and canon not in seen_e:
@@ -309,7 +313,7 @@ class SharedRetrievalEngine:
         if not content_ents:
             content_ents = linked_ents
 
-        art_scores: Dict[int, float] = defaultdict(float)
+        art_scores: dict[int, float] = defaultdict(float)
 
         # Hop 1: Direct entity mentions
         for ent in content_ents:
@@ -320,7 +324,7 @@ class SharedRetrievalEngine:
         # Hop 2: 2-hop CO_OCCURS entity expansion (damped by 0.22)
         if content_ents:
             G = self.kg.graph
-            neighbor_boost: Dict[str, float] = defaultdict(float)
+            neighbor_boost: dict[str, float] = defaultdict(float)
             for ent in content_ents:
                 node = f"ent::{ent}"
                 if not G.has_node(node):
@@ -351,13 +355,12 @@ class SharedRetrievalEngine:
                     art_scores[a_idx] += 0.8
 
         # Date boost (+/- 1 day tolerance for UTC vs local publish times)
-        matched_date_arts: Set[int] = set()
+        matched_date_arts: set[int] = set()
         for d_str in mentioned_dates:
             try:
                 dt = datetime.strptime(d_str, "%Y-%m-%d")
                 candidates = [
-                    (dt + timedelta(days=delta)).strftime("%Y-%m-%d")
-                    for delta in (-1, 0, 1)
+                    (dt + timedelta(days=delta)).strftime("%Y-%m-%d") for delta in (-1, 0, 1)
                 ]
             except ValueError:
                 candidates = [d_str]
@@ -427,7 +430,9 @@ class SharedRetrievalEngine:
             dtype=np.float64,
         )
 
-    def fit_null_classifier(self, dev_queries: List[QueryItem], target_precision: float = 0.90) -> dict:
+    def fit_null_classifier(
+        self, dev_queries: list[QueryItem], target_precision: float = 0.90
+    ) -> dict:
         """
         Fit a lightweight Logistic Regression on the dev split to detect null_query
         for 0-token early exit, calibrating threshold for high precision (low false abstention).
@@ -486,13 +491,13 @@ class SharedRetrievalEngine:
     def build_pruned_context(
         self,
         query: str,
-        art_idxs: List[int],
-        linked_entities: List[str],
+        art_idxs: list[int],
+        linked_entities: list[str],
         max_tokens: int = 600,
         sents_per_article: int = 2,
         include_community_summary: bool = True,
-        best_chunks_map: Optional[Dict[int, int]] = None,
-    ) -> Tuple[str, int]:
+        best_chunks_map: dict[int, int] | None = None,
+    ) -> tuple[str, int]:
         """
         Compress retrieved articles into high-density evidence snippets:
         - Compact header: [Source | Date] Title
@@ -501,18 +506,50 @@ class SharedRetrievalEngine:
         - Strictly bounded by max_tokens (cl100k_base)
         """
         q_words = set(_tokenize_bm25(query)) - {
-            "the", "a", "an", "in", "on", "of", "to", "for", "and", "or", "is",
-            "are", "was", "were", "by", "with", "that", "this", "from", "as",
-            "at", "be", "both", "article", "report", "does", "did", "who", "what",
-            "which", "when", "where", "how", "after", "before", "between",
+            "the",
+            "a",
+            "an",
+            "in",
+            "on",
+            "of",
+            "to",
+            "for",
+            "and",
+            "or",
+            "is",
+            "are",
+            "was",
+            "were",
+            "by",
+            "with",
+            "that",
+            "this",
+            "from",
+            "as",
+            "at",
+            "be",
+            "both",
+            "article",
+            "report",
+            "does",
+            "did",
+            "who",
+            "what",
+            "which",
+            "when",
+            "where",
+            "how",
+            "after",
+            "before",
+            "between",
         }
 
-        blocks: List[str] = []
+        blocks: list[str] = []
         used_tokens = 0
 
         # Optional compact community summary (~50-70 tokens) if budget allows
         if include_community_summary and linked_entities and max_tokens >= 500:
-            comm_votes: Dict[int, float] = defaultdict(float)
+            comm_votes: dict[int, float] = defaultdict(float)
             for ent in linked_entities:
                 cid = self.kg.entity_to_community.get(ent)
                 if cid is not None and cid in self.kg.communities:
@@ -535,7 +572,7 @@ class SharedRetrievalEngine:
             sents = self.kg.article_sentences[a_idx]  # sents[0] is title
 
             # Score each body sentence (idx >= 1) by KG entity hits + query overlap
-            ent_sent_boost: Dict[int, float] = defaultdict(float)
+            ent_sent_boost: dict[int, float] = defaultdict(float)
             for ent in linked_entities:
                 for s_i in self.kg.entity_article_sents.get((ent, a_idx), []):
                     if s_i > 0:
@@ -545,13 +582,17 @@ class SharedRetrievalEngine:
             if best_chunks_map and a_idx in best_chunks_map:
                 best_chunk_text = self.chunks[best_chunks_map[a_idx]].text.lower()
 
-            scored_sents: List[Tuple[float, int]] = []
+            scored_sents: list[tuple[float, int]] = []
             for s_i in range(1, len(sents)):
                 s_words = set(_tokenize_bm25(sents[s_i]))
                 overlap = len(q_words & s_words) / max(1.0, len(q_words) ** 0.6)
                 sc = overlap * 3.0 + ent_sent_boost.get(s_i, 0.0) * 0.45
                 # Strong fidelity boost if sentence lies inside the highest-scoring chunk
-                if best_chunk_text and len(sents[s_i]) >= 25 and sents[s_i][:45].lower() in best_chunk_text:
+                if (
+                    best_chunk_text
+                    and len(sents[s_i]) >= 25
+                    and sents[s_i][:45].lower() in best_chunk_text
+                ):
                     sc += 1.25
                 if s_i <= 4:
                     sc += 0.15
@@ -607,17 +648,25 @@ class SharedRetrievalEngine:
         # 2. Pure GraphRAG (No dense vectors, no BM25!)
         if method in ("GraphRAG-Pure-k5", "GraphRAG-Pruned-k5"):
             kg_scores, kg_info = self.score_graph_articles(query)
-            ranked_arts = [a for a, _ in sorted(kg_scores.items(), key=lambda x: x[1], reverse=True)[:5]]
+            ranked_arts = [
+                a for a, _ in sorted(kg_scores.items(), key=lambda x: x[1], reverse=True)[:5]
+            ]
             urls = [self.articles[a].url for a in ranked_arts]
             if method == "GraphRAG-Pure-k5":
                 # Pick first chunk of each retrieved article (standard chunk size ~256 tok)
                 chunks_txt = [self.chunks[self.art_to_chunks[a][0]].text for a in ranked_arts]
                 ctx = "\n\n".join(chunks_txt)
-                return RetrievalResult(urls, ranked_arts, ctx, count_tokens(ctx), debug_info=kg_info)
+                return RetrievalResult(
+                    urls, ranked_arts, ctx, count_tokens(ctx), debug_info=kg_info
+                )
             else:
                 ctx, n_tok = self.build_pruned_context(
-                    query, ranked_arts, kg_info["linked_entities"],
-                    max_tokens=500, sents_per_article=2, include_community_summary=True,
+                    query,
+                    ranked_arts,
+                    kg_info["linked_entities"],
+                    max_tokens=500,
+                    sents_per_article=2,
+                    include_community_summary=True,
                 )
                 return RetrievalResult(urls, ranked_arts, ctx, n_tok, debug_info=kg_info)
 
@@ -629,7 +678,9 @@ class SharedRetrievalEngine:
 
         if method == "Hybrid-Vec+BM25-k5":
             fused = self._rrf_fuse([dense_art, bm25_art], weights=[1.0, 0.85], rrf_k=40)
-            ranked_arts = [a for a, _ in sorted(fused.items(), key=lambda x: x[1], reverse=True)[:5]]
+            ranked_arts = [
+                a for a, _ in sorted(fused.items(), key=lambda x: x[1], reverse=True)[:5]
+            ]
             return self._pack_article_best_chunks(ranked_arts, dense_best_chunk, bm25_best_chunk)
 
         # Hybrid GraphRAG (Graph + Dense + BM25)
@@ -705,12 +756,12 @@ class SharedRetrievalEngine:
 
     @staticmethod
     def _rrf_fuse(
-        score_dicts: List[Dict[int, float]],
-        weights: List[float],
+        score_dicts: list[dict[int, float]],
+        weights: list[float],
         rrf_k: int = 40,
-    ) -> Dict[int, float]:
-        fused: Dict[int, float] = defaultdict(float)
-        for sd, w in zip(score_dicts, weights):
+    ) -> dict[int, float]:
+        fused: dict[int, float] = defaultdict(float)
+        for sd, w in zip(score_dicts, weights, strict=False):
             if not sd:
                 continue
             ranked = sorted(sd.items(), key=lambda x: x[1], reverse=True)[:50]
@@ -719,14 +770,14 @@ class SharedRetrievalEngine:
         return dict(fused)
 
     def _ensure_source_coverage(
-        self, ranked_arts: List[int], target_sources: List[str]
-    ) -> List[int]:
+        self, ranked_arts: list[int], target_sources: list[str]
+    ) -> list[int]:
         """Keep Rank #1 intact (preserves MRR) while ensuring each named source is in top-3."""
         if not ranked_arts:
             return ranked_arts
         top1 = ranked_arts[0]
-        promoted: List[int] = [top1]
-        seen: Set[int] = {top1}
+        promoted: list[int] = [top1]
+        seen: set[int] = {top1}
         for src in target_sources[:2]:
             src_set = self.kg.source_to_articles.get(src, set())
             if top1 in src_set:
@@ -742,9 +793,9 @@ class SharedRetrievalEngine:
     def _pack_chunk_result(self, chunk_idxs: np.ndarray) -> RetrievalResult:
         texts = [self.chunks[int(c)].text for c in chunk_idxs]
         # Preserve ranked unique article URLs for fair Recall@k / MRR evaluation
-        urls: List[str] = []
-        art_idxs: List[int] = []
-        seen_a: Set[int] = set()
+        urls: list[str] = []
+        art_idxs: list[int] = []
+        seen_a: set[int] = set()
         for c in chunk_idxs:
             ch = self.chunks[int(c)]
             if ch.art_idx not in seen_a:
@@ -756,10 +807,10 @@ class SharedRetrievalEngine:
 
     def _pack_article_best_chunks(
         self,
-        art_idxs: List[int],
-        dense_best_chunk: Dict[int, int],
-        bm25_best_chunk: Dict[int, int],
-        debug_info: Optional[dict] = None,
+        art_idxs: list[int],
+        dense_best_chunk: dict[int, int],
+        bm25_best_chunk: dict[int, int],
+        debug_info: dict | None = None,
     ) -> RetrievalResult:
         texts = []
         urls = []

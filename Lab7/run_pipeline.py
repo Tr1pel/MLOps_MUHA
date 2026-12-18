@@ -76,7 +76,9 @@ def main() -> None:
             f"{res['recall_per_1k_tokens']:>8.3f}"
         )
 
-    pareto_rec = compute_pareto_frontier(results, quality_key="recall_at_k", cost_key="avg_tokens_all")
+    pareto_rec = compute_pareto_frontier(
+        results, quality_key="recall_at_k", cost_key="avg_tokens_all"
+    )
     pareto_mrr = compute_pareto_frontier(results, quality_key="mrr", cost_key="avg_tokens_all")
     print(f"\nPareto Frontier (Recall@k vs Tokens): {pareto_rec}")
     print(f"Pareto Frontier (MRR vs Tokens):      {pareto_mrr}")
@@ -101,7 +103,9 @@ def main() -> None:
         json.dump(results_payload, f, ensure_ascii=False, indent=2)
 
     print("\n=== [5/5] Generating Publication-Grade Plots ===")
-    plot_pareto_frontier(results, pareto_rec, pareto_mrr, os.path.join(plots_dir, "pareto_frontier.png"))
+    plot_pareto_frontier(
+        results, pareto_rec, pareto_mrr, os.path.join(plots_dir, "pareto_frontier.png")
+    )
     plot_query_type_breakdown(results, os.path.join(plots_dir, "query_type_breakdown.png"))
     top_comms = [kg.communities[cid] for cid in list(kg.communities.keys())[:25]]
     plot_kg_overview(kg.stats, top_comms, os.path.join(plots_dir, "kg_overview.png"))
@@ -114,7 +118,9 @@ def main() -> None:
     )
     plot_token_optimization(results, os.path.join(plots_dir, "token_optimization.png"))
 
-    print(f"\nDone in {time.time() - t_start:.1f}s! Results saved to {results_path} and {plots_dir}/")
+    print(
+        f"\nDone in {time.time() - t_start:.1f}s! Results saved to {results_path} and {plots_dir}/"
+    )
 
 
 if __name__ == "__main__":

@@ -134,28 +134,28 @@
 Ниже приведены реальные результаты живого сравнения бейзлайна `VectorRAG-Chunk-k5` и нашего `Hybrid-GraphRAG-Opt-600` на вопросах из отложенного теста:
 
 ### Пример 1 — `temporal_query` (многошаговый временной вывод)
-> **Вопрос:** *After the TechCrunch report on October 7, 2023, concerning Dave Clark's comments on Flexport, and the subsequent TechCrunch article on October 30, 2023, regarding Ryan Petersen's actions at Flexport, was there a change in the nature of the events reported?*  
+> **Вопрос:** *After the TechCrunch report on October 7, 2023, concerning Dave Clark's comments on Flexport, and the subsequent TechCrunch article on October 30, 2023, regarding Ryan Petersen's actions at Flexport, was there a change in the nature of the events reported?*
 > **Эталонный ответ:** `Yes` (2 статьи TechCrunch от `2023-10-07` и `2023-10-30`)
 
 - **`VectorRAG-Chunk-k5` (baseline):** `Recall@5 = 0.00 (0/2)` | `MRR = 0.00` | **`1 284 токена`** *(все 5 чанков взяты из одной статьи CNBC от 2 октября, обе статьи TechCrunch пропущены)*.
 - **`Hybrid-GraphRAG-Opt-600` (наш):** KG связал сущности `['Dave Clark', 'Flexport', 'Ryan Petersen']`, источник `['TechCrunch']` и даты `['2023-10-07', '2023-10-30']` → **`Recall@5 = 1.00 (2/2)`** | `MRR = 0.50` | **`552 токена`** (**экономия -57.0% токенов при росте Recall с 0% до 100%!**).
 
 ### Пример 2 — `comparison_query` (многошаговое сравнение источников)
-> **Вопрос:** *Do the TechCrunch article on software companies and the Hacker News article on The Epoch Times both report an increase in revenue related to payment and subscription models, respectively?*  
+> **Вопрос:** *Do the TechCrunch article on software companies and the Hacker News article on The Epoch Times both report an increase in revenue related to payment and subscription models, respectively?*
 > **Эталонный ответ:** `Yes`
 
 - **`VectorRAG-Chunk-k5`:** `Recall@5 = 1.00 (2/2)` | `MRR = 1.00` | **`1 253 токена`**.
 - **`Hybrid-GraphRAG-Opt-600`:** оба опорных документа на **Rank #1 и #2** → `Recall@5 = 1.00 (2/2)` | `MRR = 1.00` | **`595 токенов`** (**экономия -52.5% токенов**).
 
 ### Пример 3 — `inference_query` (многошаговый вывод по 3 статьям)
-> **Вопрос:** *Who is the individual associated with the cryptocurrency industry facing a criminal trial on fraud and conspiracy charges, as reported by both The Verge and TechCrunch, and is accused by prosecutors of committing fraud for personal gain?*  
+> **Вопрос:** *Who is the individual associated with the cryptocurrency industry facing a criminal trial on fraud and conspiracy charges, as reported by both The Verge and TechCrunch, and is accused by prosecutors of committing fraud for personal gain?*
 > **Эталонный ответ:** `Sam Bankman-Fried` (3 опорные статьи)
 
 - **`VectorRAG-Chunk-k5`:** `Recall@5 = 0.33 (1/3)` | **`1 156 токенов`**.
 - **`Hybrid-GraphRAG-Opt-600`:** `Recall@5 = 0.67 (2/3)` (**в 2× выше Recall**) | **`597 токенов`** (**экономия -48.4% токенов**).
 
 ### Пример 4 — `null_query` (отсутствие ответа в корпусе)
-> **Вопрос:** *What is the first letter of the name of the company that, according to an article from The Financial Times, received the most European patents in 2021, and is also mentioned in a Bloomberg article...*  
+> **Вопрос:** *What is the first letter of the name of the company that, according to an article from The Financial Times, received the most European patents in 2021, and is also mentioned in a Bloomberg article...*
 > **Эталонный ответ:** `Insufficient information.`
 
 - **`VectorRAG-Chunk-k5`:** не распознал отсутствие ответа, **впустую сжёг `1 119 токенов`** на нерелевантные статьи TechCrunch про ЕС.

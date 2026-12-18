@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Tuple
 
 from datasets import load_dataset
 from sklearn.model_selection import train_test_split
@@ -16,7 +15,7 @@ class Article:
     author: str
     source: str
     published_at: str  # ISO string YYYY-MM-DD HH:MM:SS
-    date_str: str      # YYYY-MM-DD
+    date_str: str  # YYYY-MM-DD
     category: str
     url: str
     body: str
@@ -28,15 +27,15 @@ class QueryItem:
     query: str
     answer: str
     question_type: str  # inference_query | comparison_query | temporal_query | null_query
-    evidence_urls: List[str]
-    evidence_facts: List[str]
-    evidence_titles: List[str]
+    evidence_urls: list[str]
+    evidence_facts: list[str]
+    evidence_titles: list[str]
 
 
 def load_multihop_rag(
     dev_ratio: float = 0.2,
     seed: int = 42,
-) -> Tuple[List[Article], List[QueryItem], List[QueryItem], List[QueryItem], Dict[str, int]]:
+) -> tuple[list[Article], list[QueryItem], list[QueryItem], list[QueryItem], dict[str, int]]:
     """
     Loads the 609 corpus articles and 2,556 queries from HuggingFace yixuantt/MultiHopRAG.
     Returns: (articles, all_queries, dev_queries, test_queries, url_to_idx)
@@ -44,8 +43,8 @@ def load_multihop_rag(
     raw_corpus = load_dataset("yixuantt/MultiHopRAG", "corpus")["train"]
     raw_queries = load_dataset("yixuantt/MultiHopRAG", "MultiHopRAG")["train"]
 
-    articles: List[Article] = []
-    url_to_idx: Dict[str, int] = {}
+    articles: list[Article] = []
+    url_to_idx: dict[str, int] = {}
     for i, row in enumerate(raw_corpus):
         pub = str(row["published_at"]) if row["published_at"] is not None else ""
         date_str = pub[:10] if len(pub) >= 10 else ""
@@ -63,7 +62,7 @@ def load_multihop_rag(
         articles.append(art)
         url_to_idx[art.url] = i
 
-    all_queries: List[QueryItem] = []
+    all_queries: list[QueryItem] = []
     for i, row in enumerate(raw_queries):
         ev_list = row["evidence_list"] or []
         ev_urls = []

@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from typing import Optional
 
 from src.data_loader import QueryItem, load_multihop_rag
 from src.kg_builder import build_knowledge_graph
@@ -29,16 +28,32 @@ def print_kg_summary(kg_stats: dict, meta_path: str) -> None:
     print("1. KNOWLEDGE GRAPH SUMMARY (yixuantt/MultiHopRAG — 609 Articles)")
     print("=" * 84)
     dp = kg_stats["entity_dedup_pruning"]
-    print(f"  Storage format:        GraphML ({kg_stats['storage']['graphml_path']}, {kg_stats['storage']['graphml_size_mb']} MB)")
+    print(
+        f"  Storage format:        GraphML ({kg_stats['storage']['graphml_path']}, {kg_stats['storage']['graphml_size_mb']} MB)"
+    )
     print(f"                         + JSON metadata ({meta_path})")
     print(f"  Build time:            {kg_stats['build_time_seconds']}s (CPU, local NLP + Louvain)")
-    print(f"  Corpus size:           {kg_stats['corpus_articles']} articles | {kg_stats['corpus_total_tokens_cl100k']:,} cl100k_base tokens")
-    print(f"  Indexing LLM tokens:   {kg_stats['indexing_llm_tokens_used']} tokens (vs ~{kg_stats['est_ms_graphrag_llm_indexing_tokens']:,} est. for MS GraphRAG -> -100% LLM cost)")
-    print(f"  Total Nodes:           {kg_stats['graph_nodes_total']:,}  -> {kg_stats['node_types']}")
-    print(f"  Total Edges:           {kg_stats['graph_edges_total']:,}  -> {kg_stats['edge_types']}")
-    print(f"  Entity Dedup/Pruning:  {dp['raw_unique_entities']:,} -> {dp['kept_canonical_entities']:,} (-{dp['entity_reduction_pct']}%, {dp['aliases_resolved']:,} aliases resolved)")
-    print(f"  Co-occur Edge Pruning: {dp['raw_cooccur_edges']:,} -> {dp['kept_cooccur_edges']:,} (-{dp['cooccur_edge_reduction_pct']}%)")
-    print(f"  Louvain Communities:   {kg_stats['num_significant_communities']} significant communities ({kg_stats['community_summaries_total_tokens']:,} tokens total summaries)")
+    print(
+        f"  Corpus size:           {kg_stats['corpus_articles']} articles | {kg_stats['corpus_total_tokens_cl100k']:,} cl100k_base tokens"
+    )
+    print(
+        f"  Indexing LLM tokens:   {kg_stats['indexing_llm_tokens_used']} tokens (vs ~{kg_stats['est_ms_graphrag_llm_indexing_tokens']:,} est. for MS GraphRAG -> -100% LLM cost)"
+    )
+    print(
+        f"  Total Nodes:           {kg_stats['graph_nodes_total']:,}  -> {kg_stats['node_types']}"
+    )
+    print(
+        f"  Total Edges:           {kg_stats['graph_edges_total']:,}  -> {kg_stats['edge_types']}"
+    )
+    print(
+        f"  Entity Dedup/Pruning:  {dp['raw_unique_entities']:,} -> {dp['kept_canonical_entities']:,} (-{dp['entity_reduction_pct']}%, {dp['aliases_resolved']:,} aliases resolved)"
+    )
+    print(
+        f"  Co-occur Edge Pruning: {dp['raw_cooccur_edges']:,} -> {dp['kept_cooccur_edges']:,} (-{dp['cooccur_edge_reduction_pct']}%)"
+    )
+    print(
+        f"  Louvain Communities:   {kg_stats['num_significant_communities']} significant communities ({kg_stats['community_summaries_total_tokens']:,} tokens total summaries)"
+    )
     print("\n  Top-8 Hub Entities (by doc_freq):")
     for item in kg_stats["top_entities_by_doc_freq"][:8]:
         print(f"    - {item['entity']:<22} docs={item['doc_freq']:<4} mentions={item['mentions']}")
@@ -47,7 +62,7 @@ def print_kg_summary(kg_stats: dict, meta_path: str) -> None:
 def run_live_comparison(
     engine: SharedRetrievalEngine,
     query_text: str,
-    q_item: Optional[QueryItem] = None,
+    q_item: QueryItem | None = None,
 ) -> None:
     print("\n" + "-" * 84)
     if q_item is not None:
@@ -66,7 +81,11 @@ def run_live_comparison(
         if q_item is None:
             return f"Tokens={res.context_tokens}"
         if q_item.question_type == "null_query":
-            status = "CORRECT EARLY EXIT (0 tok!)" if res.abstained else f"NO EXIT (wasted {res.context_tokens} tok)"
+            status = (
+                "CORRECT EARLY EXIT (0 tok!)"
+                if res.abstained
+                else f"NO EXIT (wasted {res.context_tokens} tok)"
+            )
             return f"{status} | P(null)={res.null_prob:.3f}"
         hits = len(set(res.retrieved_urls[:5]) & ev_set)
         rec = hits / max(1, len(ev_set))
@@ -102,7 +121,9 @@ def run_live_comparison(
 
     if base.context_tokens > 0:
         saving = 100.0 * (1.0 - opt.context_tokens / base.context_tokens)
-        print(f"\n  --> Token Savings vs Baseline VectorRAG-k5: {base.context_tokens} -> {opt.context_tokens} tokens ({saving:+.1f}%)")
+        print(
+            f"\n  --> Token Savings vs Baseline VectorRAG-k5: {base.context_tokens} -> {opt.context_tokens} tokens ({saving:+.1f}%)"
+        )
 
 
 def main() -> None:
@@ -138,9 +159,11 @@ def main() -> None:
         print("\n" + "=" * 84)
         print("3. FULL BENCHMARK COMPARISON (Held-Out Test Split, N=2,045)")
         print("=" * 84)
-        with open(results_path, "r", encoding="utf-8") as f:
+        with open(results_path, encoding="utf-8") as f:
             data = json.load(f)
-        print(f"  {'Method':<26} {'Rec@5':>7} {'Rec@k':>7} {'MRR':>7} {'AllHit':>7} {'NullAcc':>8} {'AvgTok':>8}")
+        print(
+            f"  {'Method':<26} {'Rec@5':>7} {'Rec@k':>7} {'MRR':>7} {'AllHit':>7} {'NullAcc':>8} {'AvgTok':>8}"
+        )
         print("  " + "-" * 76)
         pareto_set = set(data["pareto_frontier_recall"])
         for r in data["results"]:
