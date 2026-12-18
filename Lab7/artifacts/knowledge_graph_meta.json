@@ -1,0 +1,699 @@
+{
+  "stats": {
+    "build_time_seconds": 6.99,
+    "corpus_articles": 609,
+    "corpus_total_tokens_cl100k": 1405586,
+    "corpus_mean_tokens_per_article": 2308.0,
+    "indexing_llm_tokens_used": 0,
+    "indexing_method": "Local NER + Alias Dedup + IDF/Co-occur Pruning + Louvain",
+    "est_ms_graphrag_llm_indexing_tokens": 2775191,
+    "indexing_token_savings_pct": 100.0,
+    "entity_dedup_pruning": {
+      "raw_unique_entities": 33124,
+      "raw_total_mentions": 93399,
+      "kept_canonical_entities": 11299,
+      "entity_reduction_pct": 65.89,
+      "aliases_resolved": 1528,
+      "raw_cooccur_edges": 53920,
+      "kept_cooccur_edges": 22305,
+      "cooccur_edge_reduction_pct": 58.63
+    },
+    "graph_nodes_total": 12013,
+    "graph_edges_total": 59279,
+    "node_types": {
+      "Article": 609,
+      "Source": 44,
+      "Date": 61,
+      "Entity": 11299
+    },
+    "edge_types": {
+      "PUBLISHED_BY": 609,
+      "PUBLISHED_ON": 609,
+      "MENTIONS": 28337,
+      "TEMPORAL_NEXT": 7419,
+      "CO_OCCURS": 22305
+    },
+    "num_communities_total": 1431,
+    "num_significant_communities": 128,
+    "community_summaries_total_tokens": 10060,
+    "top_entities_by_doc_freq": [
+      {
+        "entity": "US",
+        "doc_freq": 98,
+        "mentions": 223
+      },
+      {
+        "entity": "TV",
+        "doc_freq": 77,
+        "mentions": 156
+      },
+      {
+        "entity": "AI",
+        "doc_freq": 76,
+        "mentions": 823
+      },
+      {
+        "entity": "NFL",
+        "doc_freq": 71,
+        "mentions": 299
+      },
+      {
+        "entity": "Google",
+        "doc_freq": 61,
+        "mentions": 557
+      },
+      {
+        "entity": "CEO",
+        "doc_freq": 53,
+        "mentions": 106
+      },
+      {
+        "entity": "TechCrunch",
+        "doc_freq": 53,
+        "mentions": 105
+      },
+      {
+        "entity": "MORE",
+        "doc_freq": 53,
+        "mentions": 89
+      },
+      {
+        "entity": "Let",
+        "doc_freq": 52,
+        "mentions": 69
+      },
+      {
+        "entity": "Please",
+        "doc_freq": 52,
+        "mentions": 130
+      },
+      {
+        "entity": "Amazon",
+        "doc_freq": 51,
+        "mentions": 431
+      },
+      {
+        "entity": "Twitter",
+        "doc_freq": 50,
+        "mentions": 93
+      },
+      {
+        "entity": "New York",
+        "doc_freq": 46,
+        "mentions": 106
+      },
+      {
+        "entity": "Thanks",
+        "doc_freq": 45,
+        "mentions": 45
+      },
+      {
+        "entity": "Once",
+        "doc_freq": 45,
+        "mentions": 54
+      }
+    ],
+    "storage": {
+      "graphml_path": "artifacts\\knowledge_graph.graphml",
+      "graphml_size_mb": 13.28,
+      "meta_path": "artifacts\\knowledge_graph_meta.json"
+    }
+  },
+  "top_communities": [
+    {
+      "id": 0,
+      "size": 835,
+      "top_entities": [
+        "NFL",
+        "Oh",
+        "United States",
+        "San Francisco",
+        "TD",
+        "Chiefs",
+        "QB",
+        "Seattle"
+      ],
+      "top_articles": [
+        58,
+        149,
+        57
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #0 | sports/technology | 2023-09-26..2023-12-25] Key entities: NFL, Oh, United States, San Francisco, TD, Chiefs. Core reports: NFL Fantasy Football Week 5 Lineup Decisions: Starts, Sits, Sleepers, Busts to know for every game; NFL Fantasy Football Week 6 Lineup Decisions: Starts, Sits, Sleepers, Busts to know for every game.",
+      "summary_tokens": 98
+    },
+    {
+      "id": 1,
+      "size": 530,
+      "top_entities": [
+        "AI",
+        "CEO",
+        "TechCrunch",
+        "Any",
+        "Microsoft",
+        "YouTube",
+        "Speaking",
+        "Everything"
+      ],
+      "top_articles": [
+        48,
+        27,
+        381
+      ],
+      "category": "technology/sports",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #1 | technology/sports | 2023-09-26..2023-12-25] Key entities: AI, CEO, TechCrunch, Any, Microsoft, YouTube. Core reports: ChatGPT: Everything you need to know about the AI-powered chatbot; How ego and fear fuelled the rise of artificial intelligence.",
+      "summary_tokens": 72
+    },
+    {
+      "id": 2,
+      "size": 499,
+      "top_entities": [
+        "MORE",
+        "World Cup",
+        "The Sporting News",
+        "Perhaps",
+        "Australia",
+        "Again",
+        "England",
+        "France"
+      ],
+      "top_articles": [
+        534,
+        167,
+        451
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #2 | sports/technology | 2023-09-26..2023-12-25] Key entities: MORE, World Cup, The Sporting News, Perhaps, Australia, Again. Core reports: Argentina vs Paraguay live score, result, updates, highlights from CONMEBOL World Cup qualifying; Where to watch England vs South Africa: Live stream, TV channel, lineups, odds for 2023 Rugby World Cup semifinal.",
+      "summary_tokens": 94
+    },
+    {
+      "id": 3,
+      "size": 453,
+      "top_entities": [
+        "Google",
+        "Apple",
+        "Android",
+        "Unfortunately",
+        "Maybe",
+        "Looking",
+        "The Verge",
+        "AirPods"
+      ],
+      "top_articles": [
+        576,
+        600,
+        520
+      ],
+      "category": "technology/sports",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #3 | technology/sports | 2023-09-26..2023-12-25] Key entities: Google, Apple, Android, Unfortunately, Maybe, Looking. Core reports: 54 Best Apple Black Friday Deals (2023): iPad, Apple Watch, AirPods; 41 Best Prime Day Apple Deals (2023).",
+      "summary_tokens": 73
+    },
+    {
+      "id": 4,
+      "size": 450,
+      "top_entities": [
+        "Europe",
+        "English",
+        "Premier League",
+        "London",
+        "Manchester United",
+        "Champions League",
+        "Manchester City",
+        "United"
+      ],
+      "top_articles": [
+        100,
+        129,
+        395
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #4 | sports/technology | 2023-09-26..2023-12-25] Key entities: Europe, English, Premier League, London, Manchester United, Champions League. Core reports: Carabao Cup fixtures, draws, results, TV channel, and live streams for every round of EFL League Cup 2023/24; Man United vs Chelsea final score, result and highlights as Scott McTominay brace gives Ten Hag vital win.",
+      "summary_tokens": 98
+    },
+    {
+      "id": 5,
+      "size": 399,
+      "top_entities": [
+        "Los Angeles",
+        "MVP",
+        "Date",
+        "MLB",
+        "Japanese",
+        "Already",
+        "Fox",
+        "North American"
+      ],
+      "top_articles": [
+        120,
+        408,
+        495
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-24",
+      "summary": "[Community #5 | sports/technology | 2023-09-26..2023-12-24] Key entities: Los Angeles, MVP, Date, MLB, Japanese, Already. Core reports: MLB Winter Meetings tracker: Live updates on news, rumors, signings and trades for 2023 free agency; World Series 2023 live score: Rangers vs. Diamondbacks updates, highlights, results from Game 4.",
+      "summary_tokens": 88
+    },
+    {
+      "id": 6,
+      "size": 388,
+      "top_entities": [
+        "US",
+        "TikTok",
+        "UK",
+        "Australian",
+        "Germany",
+        "China",
+        "Chinese",
+        "Japan"
+      ],
+      "top_articles": [
+        588,
+        211,
+        468
+      ],
+      "category": "technology/sports",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #6 | technology/sports | 2023-09-26..2023-12-25] Key entities: US, TikTok, UK, Australian, Germany, China. Core reports: USA vs Germany player ratings: USMNT defensive errors blight positive performance by Pulisic, Weah; ‘Latin artists have been paving the way for deals that offer more control, transparency, and better economics.’.",
+      "summary_tokens": 88
+    },
+    {
+      "id": 7,
+      "size": 356,
+      "top_entities": [
+        "Amazon",
+        "Right",
+        "Keep",
+        "Black Friday",
+        "Best Buy",
+        "Sony",
+        "Max",
+        "Target"
+      ],
+      "top_articles": [
+        222,
+        94,
+        536
+      ],
+      "category": "technology/sports",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #7 | technology/sports | 2023-09-26..2023-12-25] Key entities: Amazon, Right, Keep, Black Friday, Best Buy, Sony. Core reports: The 53 best Black Friday deals we could find at Amazon, Walmart, Target and more; The best movies of 2023 so far.",
+      "summary_tokens": 73
+    },
+    {
+      "id": 8,
+      "size": 343,
+      "top_entities": [
+        "Once",
+        "Christmas",
+        "Fox News Digital",
+        "Dr",
+        "Earth",
+        "Having",
+        "Covid",
+        "God"
+      ],
+      "top_articles": [
+        66,
+        460,
+        570
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #8 | sports/technology | 2023-09-26..2023-12-25] Key entities: Once, Christmas, Fox News Digital, Dr, Earth, Having. Core reports: Ozempic, Wegovy may be linked to stomach paralysis and other digestive issues in large-scale study; 'They seemed primed to take over': How the Great Dying doomed the 'beast tooth' and set the stage for the dawn of the dinosaurs.",
+      "summary_tokens": 97
+    },
+    {
+      "id": 9,
+      "size": 299,
+      "top_entities": [
+        "Whether",
+        "Bluetooth",
+        "USB-C",
+        "PC",
+        "Add",
+        "Nintendo Switch",
+        "Xbox",
+        "HDR"
+      ],
+      "top_articles": [
+        213,
+        350,
+        236
+      ],
+      "category": "technology/entertainment",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #9 | technology/entertainment | 2023-09-26..2023-12-25] Key entities: Whether, Bluetooth, USB-C, PC, Add, Nintendo Switch. Core reports: The best video games of the year so far; The best Xbox controller to buy right now.",
+      "summary_tokens": 64
+    },
+    {
+      "id": 10,
+      "size": 289,
+      "top_entities": [
+        "Twitter",
+        "Instagram",
+        "European",
+        "Given",
+        "EU",
+        "Elon Musk",
+        "Meta",
+        "Facebook"
+      ],
+      "top_articles": [
+        106,
+        136,
+        457
+      ],
+      "category": "technology/sports",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #10 | technology/sports | 2023-09-26..2023-12-25] Key entities: Twitter, Instagram, European, Given, EU, Elon Musk. Core reports: Meta has a moderation bias problem, not just a ‘bug,’ that’s suppressing Palestinian voices; The obsessive tormenter who made professors’ lives miserable.",
+      "summary_tokens": 73
+    },
+    {
+      "id": 11,
+      "size": 244,
+      "top_entities": [
+        "Canada",
+        "Out",
+        "Otherwise",
+        "LA",
+        "MLS",
+        "Kickoff",
+        "Wow",
+        "GK"
+      ],
+      "top_articles": [
+        157,
+        88,
+        41
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #11 | sports/technology | 2023-09-26..2023-12-25] Key entities: Canada, Out, Otherwise, LA, MLS, Kickoff. Core reports: Jamaica vs Canada live score, result, updates, highlights from CONCACAF Nations League quarterfinal first leg; Inter Miami vs FC Cincinnati live score, result, updates, highlights with Lionel Messi's MLS playoffs on line.",
+      "summary_tokens": 87
+    },
+    {
+      "id": 12,
+      "size": 212,
+      "top_entities": [
+        "ADVERTISEMENT Article",
+        "GM",
+        "Watch This Story",
+        "Alongside",
+        "Eventually",
+        "Phoenix",
+        "Ford",
+        "Somehow"
+      ],
+      "top_articles": [
+        487,
+        297,
+        228
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #12 | sports/technology | 2023-09-26..2023-12-25] Key entities: ADVERTISEMENT Article, GM, Watch This Story, Alongside, Eventually, Phoenix. Core reports: NASCAR offseason news roundup: Short track testing in Phoenix, new spotters for stars, more moves for 2024; Major NASCAR Snubs as Autosport Releases the Top 50 Motorsport Drivers in 2023.",
+      "summary_tokens": 92
+    },
+    {
+      "id": 13,
+      "size": 205,
+      "top_entities": [
+        "French",
+        "Obviously",
+        "Indian",
+        "Streaming",
+        "Director",
+        "Run",
+        "Digital",
+        "Available"
+      ],
+      "top_articles": [
+        597,
+        94,
+        327
+      ],
+      "category": "technology/sports",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #13 | technology/sports | 2023-09-26..2023-12-25] Key entities: French, Obviously, Indian, Streaming, Director, Run. Core reports: The best comedies you’ll find on streaming right now; The best movies of 2023 so far.",
+      "summary_tokens": 64
+    },
+    {
+      "id": 14,
+      "size": 191,
+      "top_entities": [
+        "Users",
+        "Israel",
+        "Israeli",
+        "Hamas",
+        "Gaza",
+        "October 7",
+        "Middle East",
+        "Everybody"
+      ],
+      "top_articles": [
+        486,
+        78,
+        413
+      ],
+      "category": "technology/sports",
+      "date_span": "2023-09-26..2023-12-23",
+      "summary": "[Community #14 | technology/sports | 2023-09-26..2023-12-23] Key entities: Users, Israel, Israeli, Hamas, Gaza, October 7. Core reports: Israel thwarts Hamas on the financial battlefield; Israel's defense undone by reliance on technology.",
+      "summary_tokens": 62
+    },
+    {
+      "id": 15,
+      "size": 191,
+      "top_entities": [
+        "Everyone",
+        "Sydney",
+        "Melbourne",
+        "Strong",
+        "AFL",
+        "Talk",
+        "Brisbane Lions",
+        "Carlton"
+      ],
+      "top_articles": [
+        244,
+        208,
+        209
+      ],
+      "category": "sports/entertainment",
+      "date_span": "2023-09-28..2023-12-25",
+      "summary": "[Community #15 | sports/entertainment | 2023-09-28..2023-12-25] Key entities: Everyone, Sydney, Melbourne, Strong, AFL, Talk. Core reports: Who’s the next Gawn, Grundy or Dusty? AFL’s talent guru names top 40 draft prospects and compares them to current stars; Comeback kings Richmond take the AFLW points in Cairns.",
+      "summary_tokens": 86
+    },
+    {
+      "id": 16,
+      "size": 190,
+      "top_entities": [
+        "SEC",
+        "Texas",
+        "Smith",
+        "Michigan",
+        "College Football Playoff",
+        "Ohio State",
+        "Florida",
+        "Starting"
+      ],
+      "top_articles": [
+        180,
+        79,
+        411
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-24",
+      "summary": "[Community #16 | sports/technology | 2023-09-26..2023-12-24] Key entities: SEC, Texas, Smith, Michigan, College Football Playoff, Ohio State. Core reports: Michigan sign-stealing scandal news: Latest updates on possible Jim Harbaugh suspension from NCAA cheating investigation; Michigan sign-stealing scandal winners and losers, from Jim Harbaugh to Tony Petitti.",
+      "summary_tokens": 83
+    },
+    {
+      "id": 17,
+      "size": 185,
+      "top_entities": [
+        "TV",
+        "ET",
+        "Fans",
+        "Fubo",
+        "ESPN",
+        "DAZN",
+        "NBC",
+        "Houston"
+      ],
+      "top_articles": [
+        408,
+        495,
+        273
+      ],
+      "category": "sports/entertainment",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #17 | sports/entertainment | 2023-09-26..2023-12-25] Key entities: TV, ET, Fans, Fubo, ESPN, DAZN. Core reports: World Series 2023 live score: Rangers vs. Diamondbacks updates, highlights, results from Game 4; World Series 2023 live score: Rangers vs. Diamondbacks updates, highlights, results from Game 3.",
+      "summary_tokens": 92
+    },
+    {
+      "id": 18,
+      "size": 174,
+      "top_entities": [
+        "Start",
+        "TDs",
+        "Projections",
+        "PPR",
+        "Sleepers",
+        "Busts",
+        "Week 14",
+        "Kenny Pickett"
+      ],
+      "top_articles": [
+        149,
+        57,
+        58
+      ],
+      "category": "sports/entertainment",
+      "date_span": "2023-09-26..2023-12-24",
+      "summary": "[Community #18 | sports/entertainment | 2023-09-26..2023-12-24] Key entities: Start, TDs, Projections, PPR, Sleepers, Busts. Core reports: NFL Fantasy Football Week 6 Lineup Decisions: Starts, Sits, Sleepers, Busts to know for every game; Fantasy Football Week 13 Lineup Decisions: Starts, Sits, Sleepers, Busts to know for every game.",
+      "summary_tokens": 101
+    },
+    {
+      "id": 19,
+      "size": 170,
+      "top_entities": [
+        "RB",
+        "Bills",
+        "New England",
+        "Chargers",
+        "Bengals",
+        "TVs",
+        "DFS",
+        "WR"
+      ],
+      "top_articles": [
+        294,
+        276,
+        322
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-24",
+      "summary": "[Community #19 | sports/technology | 2023-09-26..2023-12-24] Key entities: RB, Bills, New England, Chargers, Bengals, TVs. Core reports: Bills vs. Bengals live score, updates, highlights from NFL 'Sunday Night Football' game; FanDuel Picks Week 14: Best NFL DFS lineup advice for daily fantasy football tournaments.",
+      "summary_tokens": 81
+    },
+    {
+      "id": 20,
+      "size": 164,
+      "top_entities": [
+        "Washington",
+        "The Giants",
+        "DC",
+        "Night",
+        "Dubai",
+        "Jos Buttler",
+        "Elliott",
+        "AM"
+      ],
+      "top_articles": [
+        307,
+        81,
+        342
+      ],
+      "category": "sports/entertainment",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #20 | sports/entertainment | 2023-09-26..2023-12-25] Key entities: Washington, The Giants, DC, Night, Dubai, Jos Buttler. Core reports: IPL 2024 Auction Live: Starc, Cummins in spotlight as Dubai set for ‘richie-rich’ carnival; The future of DC movies in 2022 and beyond.",
+      "summary_tokens": 83
+    },
+    {
+      "id": 21,
+      "size": 161,
+      "top_entities": [
+        "American",
+        "Sure",
+        "FTX",
+        "Sam Bankman-Fried",
+        "2021",
+        "November 2022",
+        "Alameda Research",
+        "Bankman-Fried"
+      ],
+      "top_articles": [
+        226,
+        121,
+        86
+      ],
+      "category": "technology/entertainment",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #21 | technology/entertainment | 2023-09-26..2023-12-25] Key entities: American, Sure, FTX, Sam Bankman-Fried, 2021, November 2022. Core reports: Sex, Signal messages, and sabotaging FTX's code: SBF execs and Bahamas roommates tell all in court; In the end, the FTX trial was about the friends screwed along the way.",
+      "summary_tokens": 96
+    },
+    {
+      "id": 22,
+      "size": 154,
+      "top_entities": [
+        "Netflix",
+        "COVID-19",
+        "Using",
+        "Luckily",
+        "Set",
+        "Britain",
+        "Korean",
+        "Surprisingly"
+      ],
+      "top_articles": [
+        392,
+        265,
+        329
+      ],
+      "category": "technology/entertainment",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #22 | technology/entertainment | 2023-09-26..2023-12-25] Key entities: Netflix, COVID-19, Using, Luckily, Set, Britain. Core reports: Every movie and show coming to Netflix in November; The Crown: What is fact and what is fiction on season 6?.",
+      "summary_tokens": 70
+    },
+    {
+      "id": 23,
+      "size": 153,
+      "top_entities": [
+        "Please",
+        "Thanks",
+        "Something",
+        "The Independent",
+        "SIGN UP",
+        "Stay",
+        "Americans",
+        "Lifestyle Edit"
+      ],
+      "top_articles": [
+        36,
+        572,
+        18
+      ],
+      "category": "entertainment/technology",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #23 | entertainment/technology | 2023-09-26..2023-12-25] Key entities: Please, Thanks, Something, The Independent, SIGN UP, Stay. Core reports: Jada Pinkett Smith and Will Smith have been separated since 2016 - when should couples just get divorced?; 7 of the best ski holidays in Canada.",
+      "summary_tokens": 78
+    },
+    {
+      "id": 24,
+      "size": 151,
+      "top_entities": [
+        "Let",
+        "Regardless",
+        "Neither",
+        "Scientists",
+        "Conversely",
+        "Notably",
+        "North Carolina",
+        "Made"
+      ],
+      "top_articles": [
+        233,
+        76,
+        247
+      ],
+      "category": "sports/technology",
+      "date_span": "2023-09-26..2023-12-25",
+      "summary": "[Community #24 | sports/technology | 2023-09-26..2023-12-25] Key entities: Let, Regardless, Neither, Scientists, Conversely, Notably. Core reports: A scientist reckons with climate grief; How the conspiracy-fueled Epoch Times went mainstream and made millions.",
+      "summary_tokens": 65
+    }
+  ]
+}
